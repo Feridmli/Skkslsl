@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KamoAzmiu NFT Marketplace</title>
+<script type="module" src="seaportUtils.js"></script>
+</head>
+<body>
+<h1>KamoAzmiu NFT Marketplace</h1>
+
+<button id="connectWalletBtn">Connect Wallet</button>
+<div id="ordersContainer"></div>
+
+<script type="module">
+import { connectWallet, fulfillOrder } from "./seaportUtils.js";
+
+let signer;
+
+async function loadOrders() {
+  const res = await fetch("http://localhost:3000/orders");
+  const data = await res.json();
+  const container = document.getElementById("ordersContainer");
+  container.innerHTML = "";
+
+  data.orders.forEach(order => {
+    const div = document.createElement("div");
+    div.innerHTML = `
+      <p>NFT #${order.tokenId} | Price: ${order.price} ETH | Seller: ${order.seller}</p>
+      <button class="buyBtn">Buy</button>
+      <hr/>
+    `;
+    const buyBtn = div.querySelector(".buyBtn");
+    buyBtn.addEventListener("click", async () => {
+      if (!signer) {
+        alert("Wallet qoşulmayıb!");
+        return;
+      }
+      await fulfillOrder(signer, order);
+    });
+    container.appendChild(div);
+  });
+}
+
+// Connect wallet
+document.getElementById("connectWalletBtn").addEventListener("click", async () => {
+  try {
+    signer = await connectWallet();
+    alert("Wallet qoşuldu!");
+  } catch(e) {
+    alert("Wallet connect uğursuz: " + e.message);
+  }
+});
+
+loadOrders();
+</script>
+</body>
+</html>
